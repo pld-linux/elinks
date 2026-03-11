@@ -54,7 +54,7 @@ Summary(pl.UTF-8):	Eksperymentalny Links (tekstowa przeglądarka WWW)
 Summary(pt_BR.UTF-8):	O links é um browser para modo texto, similar ao lynx
 Name:		elinks
 Version:	0.19.1
-Release:	1
+Release:	2
 Epoch:		1
 License:	GPL v2
 Group:		Applications/Networking
@@ -62,6 +62,7 @@ Source0:	https://github.com/rkd77/elinks/releases/download/v%{version}/%{name}-%
 # Source0-md5:	9e05fc047bde8751474dbe988f657643
 Source1:	%{name}.desktop
 Source2:	links.png
+Patch0:		infinite.patch
 URL:		http://www.elinks.cz/
 BuildRequires:	bzip2-devel
 %{?with_curl:BuildRequires:	curl-devel >= 7.66.0}
@@ -146,6 +147,7 @@ keepalive.
 
 %prep
 %setup -q
+%patch -P0 -p1
 
 %build
 %meson \
