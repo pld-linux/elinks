@@ -12,7 +12,7 @@
 # - content
 %bcond_without	cgi		# Local CGI support
 %bcond_without	brotli		# Brotli compression support
-%bcond_without	js		# experimental (yet quite usable) JavaScript support (using quickjs)
+%bcond_without	js		# experimental (yet quite usable) JavaScript support (using quickjs-ng)
 %bcond_without	libcss		# libcss support
 %bcond_with	lzma		# LZMA support (old API, incompatible with xz-libs)
 %bcond_without	zstd	# zstd compression support
@@ -29,6 +29,7 @@
 %bcond_without	sixel		# image display support in SIXEL capable terminals
 %bcond_without	webp		# webp image support (requires kitty or sixel)
 %bcond_without	avif		# avif image support (requires kitty or sixel)
+%bcond_without	svg		# svg image support (requires kitty or sixel)
 %bcond_without	truecolor	# true color
 %bcond_with	x		# Use the X Window System
 # - misc
@@ -46,6 +47,7 @@
 %if %{without kitty} && %{without sixel}
 %undefine	with_avif
 %undefine	with_webp
+%undefine	with_svg
 %endif
 
 Summary:	Experimantal Links (text WWW browser)
@@ -53,16 +55,15 @@ Summary(es.UTF-8):	El links es un browser para modo texto, similar a lynx
 Summary(pl.UTF-8):	Eksperymentalny Links (tekstowa przeglądarka WWW)
 Summary(pt_BR.UTF-8):	O links é um browser para modo texto, similar ao lynx
 Name:		elinks
-Version:	0.19.1
-Release:	2
+Version:	0.20.0
+Release:	1
 Epoch:		1
 License:	GPL v2
 Group:		Applications/Networking
 Source0:	https://github.com/rkd77/elinks/releases/download/v%{version}/%{name}-%{version}.tar.xz
-# Source0-md5:	9e05fc047bde8751474dbe988f657643
+# Source0-md5:	3f75f4aa52cf76a456e1626b3f5b6730
 Source1:	%{name}.desktop
 Source2:	links.png
-Patch0:		infinite.patch
 URL:		http://www.elinks.cz/
 BuildRequires:	bzip2-devel
 %{?with_curl:BuildRequires:	curl-devel >= 7.66.0}
@@ -86,6 +87,7 @@ BuildRequires:	libdom-devel >= 0.4.2
 %endif
 %{?with_libevent:BuildRequires:	libevent-devel}
 %{?with_idn:BuildRequires:	libidn2-devel}
+%{?with_svg:BuildRequires:	librsvg-devel}
 %{?with_sixel:BuildRequires:	libsixel-devel}
 %{?with_smb:BuildRequires:	libsmbclient-devel}
 %{?with_webp:BuildRequires:	libwebp-devel}
@@ -98,7 +100,7 @@ BuildRequires:	ninja >= 1.5
 %{?with_perl:BuildRequires:	perl-devel}
 BuildRequires:	pkgconfig
 %{?with_python:BuildRequires:	python3-devel}
-%{?with_js:BuildRequires:	quickjs-devel >= 20250426}
+%{?with_js:BuildRequires:	quickjs-ng-devel}
 %{?with_ruby:BuildRequires:	ruby-devel}
 BuildRequires:	sed
 BuildRequires:	tar >= 1:1.22
@@ -147,7 +149,6 @@ keepalive.
 
 %prep
 %setup -q
-%patch -P0 -p1
 
 %build
 %meson \
@@ -173,6 +174,7 @@ keepalive.
 	%{!?with_ipv6:-Dipv6=false} \
 	%{?with_leds:-Dleds=true} \
 	%{?with_avif:-Dlibavif=true} \
+	%{?with_svg:-Dlibrsvg=true} \
 	%{?with_webp:-Dlibwebp=true} \
 	-Dkitty=%{__true_false kitty} \
 	-Dlibsixel=%{__true_false sixel} \
@@ -215,6 +217,8 @@ sed -i -e 's|bin/lua|bin/lua5.3|g' $RPM_BUILD_ROOT%{_sysconfdir}/*lua
 
 install AUTHORS BUGS ChangeLog NEWS README.md SITES TODO $RPM_BUILD_ROOT%{_docdir}/%{name}-%{version}
 install contrib/{keybind*,wipe-out-ssl*,lua/elinks-remote} contrib/conv/{*awk,*.pl,*.sh} $RPM_BUILD_ROOT%{_docdir}/%{name}-%{version}
+
+sed -i -e 's|/usr/bin/env awk|/bin/awk|g' $RPM_BUILD_ROOT%{_docdir}/%{name}-%{version}/*awk
 
 %find_lang %{name}
 
