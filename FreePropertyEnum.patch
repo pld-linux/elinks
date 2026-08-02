@@ -1,0 +1,21 @@
+commit 149e12354821c05f9a01ca7d80d7327a58d130f9
+Author: Witold Filipczyk <witekfl@poczta.onet.pl>
+Date:   Sun Aug 2 18:16:07 2026 +0200
+
+    [quickjs] Free ptab by JS_FreePropertyEnum
+
+diff --git a/src/js/quickjs/urlsearchparams.c b/src/js/quickjs/urlsearchparams.c
+index d086cec4c..0ccb68ed5 100644
+--- a/src/js/quickjs/urlsearchparams.c
++++ b/src/js/quickjs/urlsearchparams.c
+@@ -198,9 +198,7 @@ js_urlSearchParams_constructor(JSContext *ctx, JSValueConst new_target, int argc
+ 				JS_FreeValue(ctx, vv[1]);
+ 				JS_FreeValue(ctx, u->map);
+ 			}
+-			if (ptab) {
+-				free(ptab);
+-			}
++			JS_FreePropertyEnum(ctx, ptab, plen);
+ 		} else {
+ 			size_t len;
+ 			const char *str = JS_ToCStringLen(ctx, &len, argv[0]);
