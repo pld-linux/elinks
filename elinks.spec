@@ -30,6 +30,7 @@
 %bcond_without	webp		# webp image support (requires kitty or sixel)
 %bcond_without	avif		# avif image support (requires kitty or sixel)
 %bcond_without	svg		# svg image support (requires kitty or sixel)
+%bcond_with	jxl		# jxl image support (requires kitty or sixel)
 %bcond_without	truecolor	# true color
 %bcond_with	x		# Use the X Window System
 # - misc
@@ -48,6 +49,7 @@
 %undefine	with_avif
 %undefine	with_webp
 %undefine	with_svg
+%undefine	with_jxl
 %endif
 
 Summary:	Experimantal Links (text WWW browser)
@@ -55,16 +57,15 @@ Summary(es.UTF-8):	El links es un browser para modo texto, similar a lynx
 Summary(pl.UTF-8):	Eksperymentalny Links (tekstowa przeglądarka WWW)
 Summary(pt_BR.UTF-8):	O links é um browser para modo texto, similar ao lynx
 Name:		elinks
-Version:	0.20.0
-Release:	2
+Version:	0.20.1
+Release:	1
 Epoch:		1
 License:	GPL v2
 Group:		Applications/Networking
 Source0:	https://github.com/rkd77/elinks/releases/download/v%{version}/%{name}-%{version}.tar.xz
-# Source0-md5:	3f75f4aa52cf76a456e1626b3f5b6730
+# Source0-md5:	b0eabb45b5765774c3ff279f2c4d5155
 Source1:	%{name}.desktop
 Source2:	links.png
-Patch0:		FreePropertyEnum.patch
 URL:		http://www.elinks.cz/
 BuildRequires:	bzip2-devel
 %{?with_curl:BuildRequires:	curl-devel >= 7.66.0}
@@ -88,6 +89,7 @@ BuildRequires:	libdom-devel >= 0.4.2
 %endif
 %{?with_libevent:BuildRequires:	libevent-devel}
 %{?with_idn:BuildRequires:	libidn2-devel}
+%{?with_jxl:BuildRequires:	libjxl-devel}
 %{?with_svg:BuildRequires:	librsvg-devel}
 %{?with_sixel:BuildRequires:	libsixel-devel}
 %{?with_smb:BuildRequires:	libsmbclient-devel}
@@ -101,7 +103,7 @@ BuildRequires:	ninja >= 1.5
 %{?with_perl:BuildRequires:	perl-devel}
 BuildRequires:	pkgconfig
 %{?with_python:BuildRequires:	python3-devel}
-%{?with_js:BuildRequires:	quickjs-ng-devel}
+%{?with_js:BuildRequires:	quickjs-ng-devel >= 0.18.0}
 %{?with_ruby:BuildRequires:	ruby-devel}
 BuildRequires:	sed
 BuildRequires:	tar >= 1:1.22
@@ -150,7 +152,6 @@ keepalive.
 
 %prep
 %setup -q
-%patch -P0 -p1
 
 %build
 %meson \
@@ -176,6 +177,7 @@ keepalive.
 	%{!?with_ipv6:-Dipv6=false} \
 	%{?with_leds:-Dleds=true} \
 	%{?with_avif:-Dlibavif=true} \
+	%{?with_jxl:-Dlibjxl=true} \
 	%{?with_svg:-Dlibrsvg=true} \
 	%{?with_webp:-Dlibwebp=true} \
 	-Dkitty=%{__true_false kitty} \
