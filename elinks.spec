@@ -30,7 +30,7 @@
 %bcond_without	webp		# webp image support (requires kitty or sixel)
 %bcond_without	avif		# avif image support (requires kitty or sixel)
 %bcond_without	svg		# svg image support (requires kitty or sixel)
-%bcond_with	jxl		# jxl image support (requires kitty or sixel)
+%bcond_without	jxl		# jxl image support (requires kitty or sixel)
 %bcond_without	truecolor	# true color
 %bcond_with	x		# Use the X Window System
 # - misc
@@ -57,13 +57,13 @@ Summary(es.UTF-8):	El links es un browser para modo texto, similar a lynx
 Summary(pl.UTF-8):	Eksperymentalny Links (tekstowa przeglądarka WWW)
 Summary(pt_BR.UTF-8):	O links é um browser para modo texto, similar ao lynx
 Name:		elinks
-Version:	0.20.1
+Version:	0.20.1.1
 Release:	1
 Epoch:		1
 License:	GPL v2
 Group:		Applications/Networking
 Source0:	https://github.com/rkd77/elinks/releases/download/v%{version}/%{name}-%{version}.tar.xz
-# Source0-md5:	b0eabb45b5765774c3ff279f2c4d5155
+# Source0-md5:	79dfd64a1042436bcbe156f1c17dd95a
 Source1:	%{name}.desktop
 Source2:	links.png
 URL:		http://www.elinks.cz/
